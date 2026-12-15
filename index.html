@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>مُرشد | مساعد إدارة التدريب</title>
+<style>
+  :root {
+    --green: #1f7a5a;
+    --green-light: #e6f3ee;
+    --bg: #f6f7f5;
+    --card: #ffffff;
+    --text: #1d2521;
+    --muted: #66706b;
+    --border: #dfe3e0;
+    --warn: #a8641a;
+    --warn-light: #fbf1e4;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.7;
+  }
+  header {
+    background: var(--green);
+    color: #fff;
+    padding: 28px 20px;
+    text-align: center;
+  }
+  header h1 { margin: 0; font-size: 30px; }
+  header p { margin: 6px 0 0; opacity: .9; }
+  main { max-width: 900px; margin: 0 auto; padding: 24px 16px 48px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  h2 { margin: 0 0 12px; font-size: 20px; color: var(--green); }
+  .chat {
+    height: 360px;
+    overflow-y: auto;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    background: #fbfcfb;
+  }
+  .msg { margin: 10px 0; display: flex; }
+  .msg.user { justify-content: flex-start; }
+  .msg.bot { justify-content: flex-end; }
+  .bubble {
+    max-width: 80%;
+    padding: 10px 14px;
+    border-radius: 12px;
+    white-space: pre-line;
+  }
+  .user .bubble { background: var(--green); color: #fff; }
+  .bot .bubble { background: var(--green-light); }
+  .bot.abstain .bubble { background: var(--warn-light); color: var(--warn); }
+  .ref {
+    display: inline-block;
+    margin-top: 6px;
+    font-size: 13px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 0 8px;
+    color: var(--green);
+  }
+  .steps {
+    margin-top: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    border-top: 1px dashed var(--border);
+    padding-top: 6px;
+  }
+  .input-row { display: flex; gap: 8px; margin-top: 12px; }
+  .input-row input {
+    flex: 1;
+    padding: 12px;
+    font-size: 16px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    font-family: inherit;
+  }
+  button {
+    font-family: inherit;
+    font-size: 15px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+  }
+  .send { background: var(--green); color: #fff; padding: 0 22px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip {
+    background: #fff;
+    border: 1px solid var(--green);
+    color: var(--green);
+    padding: 6px 12px;
+  }
+  .chip:hover { background: var(--green-light); }
+  .toggle { margin-top: 10px; font-size: 14px; color: var(--muted); }
+  .kpis {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+    gap: 12px;
+  }
+  .kpi {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    text-align: center;
+  }
+  .kpi .num { font-size: 26px; font-weight: bold; color: var(--green); }
+  .kpi .label { font-size: 14px; color: var(--muted); }
+  .dash-img { width: 100%; border-radius: 10px; border: 1px solid var(--border); margin-top: 14px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { border: 1px solid var(--border); padding: 8px 10px; text-align: right; }
+  th { background: var(--green-light); }
+  footer { text-align: center; color: var(--muted); font-size: 14px; }
+  .note { font-size: 13px; color: var(--muted); margin-top: 10px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>مُرشد</h1>
+  <p>مساعد ذكي لإدارة التدريب — جامعة الأميرة نورة بنت عبدالرحمن</p>
+</header>
+
+<main>
+
+  <section>
+    <h2>جرّبي مُرشد</h2>
+    <div class="chat" id="chat"></div>
+
+    <div class="input-row">
+      <input id="question" type="text" placeholder="اكتبي سؤالك عن الدورات التدريبية...">
+      <button class="send" id="send">إرسال</button>
+    </div>
+
+    <div class="chips" id="chips"></div>
+
+    <label class="toggle">
+      <input type="checkbox" id="showSteps" checked>
+      عرض خطوات المعالجة
+    </label>
+  </section>
+
+  <section>
+    <h2>لوحة المؤشرات</h2>
+    <div class="kpis">
+      <div class="kpi"><div class="num">195</div><div class="label">توكن لكل طلب</div></div>
+      <div class="kpi"><div class="num">5.22$</div><div class="label">التكلفة الشهرية (≈ 20 ريال)</div></div>
+      <div class="kpi"><div class="num">2 / 3</div><div class="label">طلبات حُلّت تلقائيًا</div></div>
+      <div class="kpi"><div class="num">4 / 4</div><div class="label">بحث هجين صحيح</div></div>
+    </div>
+    <img class="dash-img" src="dashboard.png" alt="لوحة مؤشرات مُرشد">
+  </section>
+
+  <section>
+    <h2>سياسة التدريب المستخدمة</h2>
+    <table id="policyTable">
+      <tr><th>المرجع</th><th>القسم</th><th>النص</th></tr>
+    </table>
+    <p class="note">البيانات والسياسات افتراضية لأغراض التدريب، ولا تمثل سياسات معتمدة.</p>
+  </section>
+
+  <footer>
+    إعداد: أماني بنت ابراهيم الغيلان — دورة هندسة تطبيقات النماذج اللغوية الكبيرة (LLM)
+  </footer>
+
+</main>
+
+<script>
+  // Training policy sections (same as the notebook)
+  const policy = [
+    { ref: "T01.1", heading: "التسجيل",
+      text: "يتم التسجيل في الدورات عبر النظام قبل موعد بدء الدورة بسبعة أيام على الأقل.",
+      keywords: ["اسجل", "تسجيل", "التسجيل", "سجلني", "موعد التسجيل"] },
+    { ref: "T01.2", heading: "الانسحاب",
+      text: "يحق للموظفة الانسحاب قبل بدء الدورة بثلاثة أيام عمل، وخمسة أيام عمل للدورات القيادية.",
+      keywords: ["انسحب", "انسحاب", "الانسحاب", "الغي تسجيلي", "اطلع من الدوره"] },
+    { ref: "T01.3", heading: "الغياب",
+      text: "في حال الغياب بدون عذر لا يحق للموظفة التسجيل في دورة أخرى لمدة ثلاثة أشهر.",
+      keywords: ["غبت", "غياب", "الغياب", "ما حضرت", "تغيبت"] },
+    { ref: "T01.4", heading: "الشهادات",
+      text: "تصدر الشهادة خلال خمسة أيام عمل من انتهاء الدورة بشرط حضور 80% من الساعات.",
+      keywords: ["شهاده", "الشهاده", "شهادتي"] },
+    { ref: "T01.5", heading: "الاحتساب في الترقية",
+      text: "تحتسب الدورات المعتمدة في الترقية، ولا تحتسب الدورات التطويرية.",
+      keywords: ["ترقيه", "الترقيه", "تنحسب", "تحتسب", "معتمده"] }
+  ];
+
+  const sampleQuestions = [
+    "متى يحق لي الانسحاب من الدورة؟",
+    "متى تطلع شهادة الدورة؟",
+    "وش يصير لو غبت بدون عذر؟",
+    "هل الدورات التطويرية تنحسب في الترقية؟",
+    "كم راتب المدربة؟"
+  ];
+
+  const threshold = 1;
+
+  // Step 1: Arabic normalisation (same as Code 1, Day 3)
+  function normalise(text) {
+    const arabicDigits = "٠١٢٣٤٥٦٧٨٩";
+    text = text.replace(/[٠-٩]/g, d => arabicDigits.indexOf(d));
+    text = text.replace(/[ً-ْـ]/g, "");
+    text = text.replace(/[أإآ]/g, "ا");
+    text = text.replace(/ة/g, "ه").replace(/ى/g, "ي");
+    return text.toLowerCase();
+  }
+
+  // Step 2 + 3: Search the policy and score each section
+  function search(question) {
+    const clean = normalise(question);
+    const scored = policy.map(p => ({
+      ...p,
+      score: p.keywords.filter(k => clean.includes(normalise(k))).length
+    }));
+    scored.sort((a, b) => b.score - a.score);
+    return { clean, best: scored[0] };
+  }
+
+  // Step 4: Answer with citation, or abstain
+  function answer(question) {
+    const { clean, best } = search(question);
+    const isLeadership = clean.includes("قياد");
+    const steps = [
+      "1) توحيد النص: " + clean,
+      "2) أفضل قسم: " + (best.score > 0 ? best.ref + " — " + best.heading : "لا يوجد"),
+      "3) الدرجة: " + best.score + " | الحد الأدنى: " + threshold
+    ];
+
+    if (best.score >= threshold) {
+      let reply = best.text;
+      if (best.ref === "T01.2" && isLeadership) {
+        reply = "بما أن الدورة قيادية، يحق لك الانسحاب قبل بدء الدورة بخمسة أيام عمل.";
+      }
+      steps.push("4) القرار: إجابة مع مرجع");
+      return { reply, ref: best.ref, abstain: false, steps };
+    }
+
+    steps.push("4) القرار: امتناع عن الإجابة");
+    return {
+      reply: "المعلومة غير متوفرة في سياسة التدريب، يرجى التواصل مع إدارة التدريب.",
+      ref: null, abstain: true, steps
+    };
+  }
+
+  // UI
+  const chat = document.getElementById("chat");
+  const input = document.getElementById("question");
+  const showSteps = document.getElementById("showSteps");
+
+  function addMessage(text, who, extra) {
+    const row = document.createElement("div");
+    row.className = "msg " + who + (extra && extra.abstain ? " abstain" : "");
+    const bubble = document.createElement("div");
+    bubble.className = "bubble";
+    bubble.textContent = text;
+
+    if (extra && extra.ref) {
+      const ref = document.createElement("div");
+      ref.className = "ref";
+      ref.textContent = "المرجع: " + extra.ref;
+      bubble.appendChild(document.createElement("br"));
+      bubble.appendChild(ref);
+    }
+    if (extra && showSteps.checked) {
+      const steps = document.createElement("div");
+      steps.className = "steps";
+      steps.textContent = extra.steps.join("\n");
+      bubble.appendChild(steps);
+    }
+    row.appendChild(bubble);
+    chat.appendChild(row);
+    chat.scrollTop = chat.scrollHeight;
+  }
+
+  function ask(question) {
+    question = question.trim();
+    if (!question) return;
+    addMessage(question, "user");
+    const result = answer(question);
+    addMessage(result.reply, "bot", result);
+    input.value = "";
+  }
+
+  document.getElementById("send").onclick = () => ask(input.value);
+  input.addEventListener("keydown", e => { if (e.key === "Enter") ask(input.value); });
+
+  const chips = document.getElementById("chips");
+  sampleQuestions.forEach(q => {
+    const b = document.createElement("button");
+    b.className = "chip";
+    b.textContent = q;
+    b.onclick = () => ask(q);
+    chips.appendChild(b);
+  });
+
+  const table = document.getElementById("policyTable");
+  policy.forEach(p => {
+    const tr = document.createElement("tr");
+    [p.ref, p.heading, p.text].forEach(v => {
+      const td = document.createElement("td");
+      td.textContent = v;
+      tr.appendChild(td);
+    });
+    table.appendChild(tr);
+  });
+
+  addMessage("أهلًا، أنا مُرشد، مساعد ذكاء اصطناعي لإدارة التدريب. اسأليني عن التسجيل، الانسحاب، الغياب، الشهادات، أو الاحتساب في الترقية.", "bot");
+</script>
+
+</body>
+</html>
